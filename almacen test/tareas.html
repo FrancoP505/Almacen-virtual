@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrador de Tareas - Almacén</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Poppins:ital,wght@0,500;0,700;0,900;1,800&family=Share+Tech&display=swap" rel="stylesheet">
+</head>
+    <!-- <style>
+        /* body { font-family: Arial, sans-serif; margin: 40px; margin: 0; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f2f2f2; }
+        input, select, button { margin: 5px; }
+        header {
+        background-color: #80f984;
+        box-shadow: #181818 0px 0px 10px;
+        padding: 10px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0px 6px 0 #181818;
+        border: #181818 solid 2px;
+        } */
+    </style> -->
+    <!-- No es posible conectar directamente a una base de datos SQL desde HTML/JavaScript puro por razones de seguridad. 
+    Debes usar un backend (por ejemplo, Node.js, PHP, Python, etc.) que exponga una API para interactuar con la base de datos.
+    Aquí tienes un ejemplo de cómo podrías hacerlo usando fetch para consumir una API REST (el backend debe implementarse por separado):
+
+    <script>
+        async function fetchTareas() {
+            const res = await fetch('/api/tareas');
+            tareas = await res.json();
+            renderTareas();
+        }
+
+        async function guardarTarea(tarea, editIndex) {
+            if (editIndex === '') {
+                await fetch('/api/tareas', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(tarea)
+                });
+            } else {
+                await fetch(`/api/tareas/${editIndex}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(tarea)
+                });
+            }
+            fetchTareas();
+        }
+
+        async function eliminarTareaAPI(i) {
+            await fetch(`/api/tareas/${i}`, { method: 'DELETE' });
+            fetchTareas();
+        }
+
+        // Reemplaza las llamadas a localStorage por las funciones anteriores en tu código.
+        // Por ejemplo, en vez de localStorage.setItem(...) llama a guardarTarea(...)
+
+        // Llama a fetchTareas() al cargar la página
+        fetchTareas();
+    </script>
+    -->
+</head>
+<body>
+
+    <header class="share-tech-regular">
+        <h1 class="nav-bar-title" >Administrador de Tareas - Almacén</h1>
+    </header>
+    
+    <div>
+        <h2>Asignar tarea:</h2>
+        <form id="tareaForm">
+            <input type="hidden" id="editIndex">
+            <label for="descripcion">Descripción:</label>
+            <input type="text" id="descripcion" required>
+            <!-- <label for="estado">Estado:</label>
+            <select id="estado" required>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En progreso">En progreso</option>
+            <option value="Completada">Completada</option>
+            </select> -->
+            <button type="submit">Guardar</button>
+            <button type="button" onclick="cancelarEdicion()">Cancelar</button>
+        </form>
+        <h2>Lista de tareas</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Empleado</th>
+                <th>Descripción</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="tareasBody"></tbody>
+        </table>
+    </div>
+    <script>
+        let tareas = JSON.parse(localStorage.getItem('tareas') || '[]');
+
+        function renderTareas() {
+            const tbody = document.getElementById('tareasBody');
+            tbody.innerHTML = '';
+            tareas.forEach((t, i) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${t.empleado}</td>
+                        <td>${t.descripcion}</td>
+                        <td>${t.estado}</td>
+                        <td>
+                            <button onclick="editarTarea(${i})">Editar</button>
+                            <button onclick="eliminarTarea(${i})">Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('tareaForm').onsubmit = function(e) {
+            e.preventDefault();
+            const empleado = document.getElementById('empleado').value.trim();
+            const descripcion = document.getElementById('descripcion').value.trim();
+            const estado = document.getElementById('estado').value;
+            const editIndex = document.getElementById('editIndex').value;
+
+            if (editIndex === '') {
+                tareas.push({ empleado, descripcion, estado });
+            } else {
+                tareas[editIndex] = { empleado, descripcion, estado };
+            }
+            localStorage.setItem('tareas', JSON.stringify(tareas));
+            renderTareas();
+            this.reset();
+            document.getElementById('editIndex').value = '';
+        };
+
+        function editarTarea(i) {
+            const t = tareas[i];
+            document.getElementById('empleado').value = t.empleado;
+            document.getElementById('descripcion').value = t.descripcion;
+            document.getElementById('estado').value = t.estado;
+            document.getElementById('editIndex').value = i;
+        }
+
+        function eliminarTarea(i) {
+            if (confirm('¿Eliminar esta tarea?')) {
+                tareas.splice(i, 1);
+                localStorage.setItem('tareas', JSON.stringify(tareas));
+                renderTareas();
+            }
+        }
+
+        function cancelarEdicion() {
+            document.getElementById('tareaForm').reset();
+            document.getElementById('editIndex').value = '';
+        }
+
+        renderTareas();
+    </script>
+</body>
+</html>
